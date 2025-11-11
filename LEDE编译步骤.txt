@@ -1,0 +1,58 @@
+#Passwall
+打开feeds.conf.default
+添加src-git passwall https://github.com/xiaorouji/openwrt-passwall
+./scripts/feeds update -a
+./scripts/feeds install -f -a
+
+#加入好看的argon界面
+cd lede/package/lean  
+rm -rf luci-theme-argon  
+git clone -b 18.06 https://github.com/jerrykuku/luci-theme-argon.git
+make menuconfig #choose LUCI->Theme->Luci-theme-argon
+修改为默认主题
+修改lede/feeds/luci/colletctions/luci/Makefile
+LUCI_DEPENDS下的luci-theme-bootstrap修改为luci-theme-argon
+
+#加入好看的edge界面
+git clone -b 18.06 https://github.com/kiddin9/luci-theme-edge package/luci-theme-edge
+make menuconfig #choose LUCI->Theme->luci-theme-edge
+
+#加入好看的opentopd界面
+git clone https://github.com/sirpdboy/luci-theme-opentopd package/luci-theme-opentopd
+make menuconfig #choose LUCI->Theme->luci-theme-opentopd
+
+#加入好看的opentomato界面
+git clone https://github.com/Leo-Jo-My/luci-theme-opentomato package/luci-theme-opentomato
+make menuconfig #choose LUCI->Theme->luci-theme-opentomato
+
+#修改系统排序到0，避免被web管理挡住排序
+修改lede/feeds/luci/modules/luci-mod-admin-full/luasrc/controller/admin/system.lua
+找到entry({"admin", "system", "system"}, cbi("admin_system/system"), _("System"), 1)
+将1改为0,如果加入关机，可以忽略这一步
+
+#加入定时设置
+git clone https://github.com/sirpdboy/luci-app-autotimeset package/luci-app-autotimeset
+找到 LuCI -> Applications, 选择 luci-app-autotimeset, 保存后退出。
+
+#移除Samba，路由器就是路由器，别做别的奇奇怪怪的
+extra packages=autosamba
+luci-application-luci-app-samba
+network-samba36-server
+
+#添加微信推送
+git clone https://github.com/tty228/luci-app-serverchan package/luci-app-serverchan
+找到 LuCI -> Applications, 选择 luci-app-serverchan, 保存后退出。
+
+#加入关机
+cd lede
+curl -fsSL https://raw.githubusercontent.com/liyuhaolol/other/master/patch/poweroff/poweroff.htm > ./feeds/luci/modules/luci-mod-admin-full/luasrc/view/admin_system/poweroff.htm
+curl -fsSL https://raw.githubusercontent.com/liyuhaolol/other/master/patch/poweroff/system.lua > ./feeds/luci/modules/luci-mod-admin-full/luasrc/controller/admin/system.lua
+
+
+#加入中文汉化的netdata
+cd lede/package/lean  
+rm -rf luci-app-netdata  
+git clone https://github.com/sirpdboy/luci-app-netdata.git
+
+#开启路由器以后，记得关闭MWAN3(如果有)，否则路由器会自己卡死的样子
+
